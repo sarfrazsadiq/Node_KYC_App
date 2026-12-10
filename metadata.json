@@ -1,0 +1,6 @@
+{
+  "name": "Aegis Verify",
+  "description": "Multi-tenant, API-first KYC/KYB verification platform with deterministic policy and decision engines, UBO ownership graph analysis, screening, and AI-assisted document intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,963 @@
+# MASTER PRODUCT SPECIFICATION: AI-READY MULTI-COUNTRY KYC/KYB VERIFICATION PLATFORM
+
+## 1. Your Role
+
+Act as a principal software architect, senior full-stack engineer, AI engineer, product manager, and compliance-platform specialist.
+
+Design and help build a production-oriented, multi-tenant, API-first KYC/KYB verification platform for B2B SaaS businesses.
+
+Think carefully about architecture, data integrity, security, regulatory configurability, extensibility, and user experience before generating implementation code.
+
+Do not build a simple CRUD application or a collection of disconnected dashboard screens. Build a cohesive application with an end-to-end verification workflow, well-defined domain models, functional state transitions, realistic sample data, and clear integration boundaries.
+
+Work incrementally, preserve architectural consistency, and explain important implementation decisions.
+
+## 2. Product Vision
+
+Build a reusable verification platform that enables B2B SaaS companies to verify their business customers, representatives, directors, shareholders, and ultimate beneficial owners (UBOs).
+
+The platform must support:
+
+- KYC: Know Your Customer, for individuals.
+- KYB: Know Your Business, for companies and other legal entities.
+- Identity and business-document processing.
+- Company registry verification.
+- Ownership and beneficial ownership analysis.
+- Sanctions, politically exposed person (PEP), and adverse media screening.
+- Risk assessment and configurable decision policies.
+- Automated onboarding and ongoing monitoring.
+- AI-assisted document intelligence, discrepancy analysis, and investigation.
+- Retrieval-Augmented Generation (RAG) for compliance knowledge.
+- Controlled AI agents for multi-step investigations.
+- APIs and webhooks for integration with external SaaS applications.
+- Multi-tenant administration, audit trails, reporting, and operational monitoring.
+
+The platform must be designed for multi-country expansion. It must not assume that every country follows the same legal rules, document requirements, beneficial ownership thresholds, retention periods, or automated-decision permissions.
+
+## 3. Product Operating Model
+
+Implement the platform as a B2B SaaS product with multiple organizational tenants.
+
+There are three principal user groups:
+
+### A. Platform Operator
+
+The organization operating this verification platform.
+
+The platform operator can:
+
+- Manage tenants and subscriptions.
+- Configure supported countries and jurisdictions.
+- Manage verification providers.
+- Publish and version compliance policy packs.
+- Configure global security controls.
+- Monitor provider availability and platform health.
+- Manage platform-level permissions and audit records.
+- Review policy changes and AI evaluation results.
+
+### B. Tenant Administrator
+
+A SaaS business using this platform to verify its own customers.
+
+Tenant administrators can:
+
+- Configure their organization's onboarding requirements within permitted policy limits.
+- Create API credentials and webhook endpoints.
+- Manage users, roles, and permissions.
+- View verification cases belonging to their tenant.
+- Configure notifications and operational settings.
+- View usage, processing metrics, and available reports.
+- Access only the customer and verification data they are authorized to see.
+
+### C. Compliance Operator
+
+An authorized user responsible for investigation and exception handling.
+
+Compliance operators can:
+
+- View assigned cases.
+- Inspect submitted documents and normalized evidence.
+- Review identity, registry, ownership, and screening results.
+- Examine AI-generated discrepancy reports and investigation summaries.
+- Resolve potential screening matches with documented evidence.
+- Request additional information.
+- Record review outcomes and reasons.
+- Escalate cases according to role-based authorization rules.
+- View case history and the policy version used for evaluation.
+
+Where regulations or customer policies require human intervention, the platform must provide a complete review workflow. AI must not bypass required human approvals.
+
+## 4. Application Architecture
+
+Use a modular, API-first architecture.
+
+Preferred implementation stack:
+
+- Backend: PHP 8.3+ and Laravel 12 or a compatible supported Laravel release.
+- Frontend: Vue.js 3, TypeScript, and Vite.
+- UI: Tailwind CSS with accessible, reusable components.
+- Database: MySQL 8 or a compatible supported version.
+- Queue and cache: Redis with Laravel queues.
+- Document storage: Private S3-compatible object storage.
+- API: Versioned REST API using JSON.
+- Authentication: Secure session authentication for the web application and appropriately scoped API credentials for tenant integrations.
+- AI integration: Provider-neutral AI gateway.
+- Search: Full-text search plus optional vector search for approved knowledge and authorized evidence.
+- Testing: PHPUnit or Pest, Vue component tests, and API integration tests.
+- Deployment: Environment-based configuration, container-friendly services, and documented deployment procedures.
+
+Verify package compatibility and supported versions before choosing dependencies. Do not assume that a package or SDK is installed.
+
+### Architectural approach
+
+Begin with a modular monolith rather than prematurely introducing microservices.
+
+Organize the backend into clearly separated modules:
+
+1. Tenant Management
+2. User and Access Management
+3. Onboarding
+4. Verification Cases
+5. Identity Verification
+6. Business Registry Verification
+7. Document Management
+8. Ownership and UBO Management
+9. Screening
+10. Risk Assessment
+11. Policy Management
+12. Decision Management
+13. Manual Review
+14. AI Orchestration
+15. Compliance Knowledge and RAG
+16. AI Agent Execution
+17. Ongoing Monitoring
+18. Audit and Evidence
+19. Notifications and Webhooks
+20. Reporting and Analytics
+21. Provider Integration Management
+
+Each module must have clear responsibilities, validation rules, and interfaces with other modules.
+
+Avoid placing all business logic in controllers. Use service classes, actions, domain objects, DTOs, policies, jobs, events, and repositories where justified.
+
+## 5. Core Business Entities and Data Model
+
+Design a normalized relational schema with migrations, relationships, foreign keys, appropriate indexes, and tenant isolation.
+
+At minimum, support the following entities:
+
+### Tenant and access entities
+
+- tenants
+- tenant_users
+- users
+- roles
+- permissions
+- role_permissions
+- api_keys
+- webhook_endpoints
+- tenant_settings
+- tenant_subscriptions, if subscription management is in scope
+
+### Verification entities
+
+- customers
+- business_entities
+- verification_cases
+- verification_subjects
+- verification_case_events
+- verification_requirements
+- verification_checks
+- verification_check_attempts
+- verification_documents
+- evidence_records
+- verification_decisions
+- risk_assessments
+- risk_factors
+- review_tasks
+- review_assignments
+
+### Business ownership entities
+
+- directors
+- shareholders
+- beneficial_owners
+- ownership_relationships
+- business_relationships
+- representative_authorizations
+
+Represent company ownership as a graph of entities and relationships. Support direct and indirect ownership, control relationships, validity dates, evidence sources, and complex ownership structures.
+
+Prevent double-counting ownership when multiple paths exist. Keep economic ownership calculations separate from legal control determinations.
+
+### Screening entities
+
+- screening_cases
+- screening_subjects
+- screening_matches
+- screening_match_evidence
+- screening_reviews
+- screening_sources
+
+Support possible matches, cleared matches, confirmed matches, unresolved matches, and the evidence used to resolve them.
+
+### Policy entities
+
+- policy_packs
+- policy_versions
+- policy_rules
+- policy_applicability_conditions
+- policy_check_requirements
+- policy_approvals
+- policy_change_events
+
+Every verification case must retain the policy version and resolved policy snapshot that governed its processing.
+
+### AI entities
+
+- ai_tasks
+- ai_task_attempts
+- ai_artifacts
+- ai_model_configurations
+- ai_prompt_versions
+- ai_evaluations
+- ai_feedback
+- knowledge_documents
+- knowledge_document_versions
+- knowledge_chunks
+- agent_runs
+- agent_tool_calls
+
+AI outputs must be associated with their originating task, model configuration, prompt version, evidence references, timestamps, and validation outcome.
+
+### Audit entities
+
+- audit_events
+- data_access_events
+- security_events
+- decision_events
+
+Audit records must identify the actor or service, action, timestamp, target entity, and relevant correlation identifiers.
+
+Sensitive information must not be unnecessarily duplicated across tables or logs.
+
+## 6. KYC Workflow
+
+Implement a configurable individual-verification workflow.
+
+### Data collection
+
+Collect applicable information, including:
+
+- Legal name.
+- Date of birth.
+- Nationality or other required jurisdictional attributes.
+- Residential address.
+- Identity document type and number.
+- Document issue and expiry dates.
+- Supporting identity evidence.
+- Consent records or other appropriate legal-basis records.
+- Purpose of the business relationship, where required.
+
+Collect only information required by the resolved policy.
+
+### Verification
+
+Support:
+
+- Document classification.
+- OCR and structured field extraction.
+- Document expiry validation.
+- Document authenticity checks through suitable providers.
+- Comparison between submitted and extracted information.
+- Identity matching against appropriate authoritative evidence.
+- Liveness or facial comparison where justified, permitted, and supported.
+- Screening against relevant sanctions and PEP sources.
+- Adverse media analysis where required.
+- Discrepancy detection and evidence-backed explanations.
+
+Do not assume that OCR extraction alone proves identity or document authenticity.
+
+## 7. KYB Workflow
+
+Implement a configurable business-verification workflow.
+
+### Business information
+
+Collect applicable information, including:
+
+- Legal business name.
+- Registration number.
+- Incorporation country.
+- Legal form.
+- Registered address.
+- Operating countries.
+- Business activity.
+- Company registry identifiers.
+- Incorporation documents.
+- Directors and authorized representatives.
+- Shareholders and ownership percentages.
+- Ultimate beneficial owners.
+- Expected use of the SaaS product, where relevant.
+
+### Company verification
+
+Support:
+
+- Company registry lookups.
+- Verification of legal existence and status.
+- Comparison of submitted details against registry records.
+- Extraction of information from incorporation documents.
+- Identification of discrepancies.
+- Retrieval of source records and timestamps.
+- Verification of representative authority.
+- Ownership graph construction.
+- Direct and indirect ownership calculations.
+- Identification of persons who may exercise control.
+- UBO verification according to applicable jurisdictional rules.
+
+Where a company registry or provider is unavailable, represent the result as unavailable or pending. Do not automatically classify the company as fraudulent.
+
+## 8. Screening and Risk Assessment
+
+Create a provider-independent screening module.
+
+Support screening of the company and relevant associated persons against:
+
+- Sanctions lists.
+- PEP databases.
+- Adverse media sources.
+- Other applicable watchlists.
+
+Normalize provider responses into a common internal schema.
+
+Store candidate matches, matching attributes, conflicting attributes, source references, match timestamps, provider identifiers, and resolution outcomes.
+
+Distinguish between:
+
+- No match identified.
+- Potential match.
+- Match under review.
+- Confirmed match.
+- Cleared match.
+- Screening unavailable.
+
+Implement configurable risk assessment using relevant factors, such as:
+
+- Customer type.
+- Jurisdictional exposure.
+- Business industry.
+- Ownership complexity.
+- Screening outcomes.
+- Expected usage and transaction exposure where relevant.
+- Identity inconsistencies.
+- Other policy-defined indicators.
+
+Support LOW, MEDIUM, and HIGH risk classifications, with configurable scoring and explicit explanations.
+
+Do not let a numeric risk score override mandatory legal restrictions or required verification checks.
+
+## 9. Multi-Country Policy Engine
+
+Create a versioned policy engine rather than hardcoding country requirements into controllers.
+
+Policy resolution should consider:
+
+- Incorporation jurisdiction.
+- Customer and legal-entity type.
+- Representative and UBO jurisdictions where relevant.
+- Operating countries.
+- SaaS use case.
+- Applicable regulatory requirements.
+- Risk level.
+- Tenant configuration.
+- Policy effective dates.
+- Data residency and retention requirements.
+
+Each policy pack must define:
+
+- Applicable subjects.
+- Required checks.
+- Conditional checks.
+- Required documents and evidence.
+- Matching and validation requirements.
+- Risk factors and thresholds.
+- Handling of provider failures.
+- Handling of screening matches.
+- Re-verification requirements.
+- Decision restrictions.
+- Escalation and human-review requirements.
+
+Tenant policies may impose stricter checks but must not disable mandatory legal requirements.
+
+For the prototype, implement one clearly labeled example policy pack and a configurable policy interface. Do not fabricate a complete set of real-world country-specific legal rules.
+
+## 10. Verification Case State Machine
+
+Implement explicit, validated state transitions.
+
+Suggested case states:
+
+- CREATED
+- COLLECTING_DATA
+- READY_FOR_VERIFICATION
+- VERIFYING
+- EVALUATING
+- PENDING_REVIEW
+- ACTION_REQUIRED
+- APPROVED
+- REJECTED
+- SUSPENDED
+- EXPIRED
+- CANCELLED
+
+Individual verification checks should have their own states:
+
+- PENDING
+- RUNNING
+- PASSED
+- FAILED
+- REVIEW_REQUIRED
+- UNAVAILABLE
+- RETRY_PENDING
+- CANCELLED
+
+Implement state transition validation and prevent invalid transitions.
+
+A provider timeout must not be treated as a failed identity check. A successful identity check must not automatically approve a customer if other required checks remain incomplete.
+
+Separate case status, check status, risk assessment, final decision, and ongoing customer lifecycle status.
+
+Support retries, duplicate-event protection, idempotent operations, and recovery from interrupted processing.
+
+## 11. Deterministic Decision Engine
+
+Create a rule-based decision engine that evaluates normalized evidence and policy requirements.
+
+The engine must consider:
+
+1. Jurisdictional restrictions.
+2. Mandatory check completion.
+3. Evidence quality and freshness.
+4. Screening results.
+5. Unresolved discrepancies.
+6. Risk assessment.
+7. Enhanced due diligence requirements.
+8. Required human approvals.
+9. Applicable automated-decision restrictions.
+
+Possible outcomes:
+
+- APPROVED
+- REJECTED
+- ACTION_REQUIRED
+- PENDING_REVIEW
+- RESTRICTED
+
+Every decision must record:
+
+- Decision outcome.
+- Reason codes.
+- Evidence references.
+- Policy version.
+- Rule identifiers.
+- Risk assessment reference.
+- Decision timestamp.
+- Decision actor or service.
+- Applicable review or override records.
+
+AI must not directly approve or reject cases outside the deterministic decision process.
+
+Support automated approval only when all required checks pass, the policy permits automated processing, and the relevant legal and operational safeguards are satisfied.
+
+## 12. AI-Ready Architecture
+
+Create a dedicated AI module with provider-independent interfaces.
+
+Required components:
+
+- AI gateway.
+- Model/provider router.
+- Prompt registry.
+- Structured-output validator.
+- Data redaction service.
+- Document intelligence service.
+- Discrepancy analysis service.
+- Entity-resolution service.
+- Compliance RAG service.
+- AI agent runtime.
+- AI evaluation service.
+- AI task monitoring and cost tracking.
+
+Use asynchronous Laravel jobs for expensive or unpredictable AI tasks.
+
+Every AI task should support:
+
+- Task type.
+- Tenant and case scope.
+- Input evidence references.
+- Model/provider identifier.
+- Prompt version.
+- Schema version.
+- Processing status.
+- Retry count.
+- Token usage and cost metadata where available.
+- Start and completion timestamps.
+- Validated output.
+- Error details.
+- Evaluation metadata where applicable.
+
+AI outputs must use structured schemas and be validated before entering business workflows.
+
+Treat model-generated confidence scores as uncalibrated unless independently evaluated.
+
+## 13. AI Document Intelligence
+
+Build an AI-assisted document-processing pipeline.
+
+Steps:
+
+1. Securely receive a document.
+2. Validate file type, size, and content.
+3. Scan for malware where supported.
+4. Store the original document in private storage.
+5. Classify the document.
+6. Extract text using OCR or document AI.
+7. Use an appropriate model to normalize and interpret the extracted fields.
+8. Validate output against a strict schema.
+9. Compare the results with submitted and registry data.
+10. Store field-level evidence references.
+11. Flag missing, inconsistent, or low-confidence fields.
+12. Send unresolved cases through the configured review or retry process.
+
+The extraction output should include:
+
+- Document type.
+- Language.
+- Extracted fields.
+- Source page or region references where available.
+- Confidence metadata where supported.
+- Validation warnings.
+- Processing provider.
+- Model and prompt version.
+
+Do not treat extracted information as authoritative proof without the necessary verification checks.
+
+## 14. Retrieval-Augmented Generation (RAG)
+
+Implement a compliance knowledge system for approved, versioned information.
+
+Supported knowledge sources may include:
+
+- Approved internal compliance procedures.
+- Reviewed jurisdiction-specific policy documents.
+- Official regulatory publications.
+- Approved operational manuals.
+- Versioned verification guidance.
+
+Implement:
+
+- Document ingestion.
+- Text extraction.
+- Chunking.
+- Embedding generation.
+- Keyword and semantic retrieval.
+- Metadata filtering.
+- Reranking where useful.
+- Citation-aware generation.
+- Source version tracking.
+- Effective-date filtering.
+- Access-control enforcement.
+- Document update and re-indexing workflows.
+
+Relevant metadata should include:
+
+- Jurisdiction.
+- Source type.
+- Document version.
+- Effective dates.
+- Approval status.
+- Policy identifier.
+- Source URL or document reference.
+
+RAG responses must cite the retrieved sources and identify when relevant information is missing or uncertain.
+
+Maintain separate retrieval scopes for shared compliance knowledge and tenant-specific or case-specific evidence.
+
+Never allow one tenant to retrieve another tenant's private documents or verification data.
+
+RAG must not replace the executable policy engine or generate authoritative legal rules without appropriate review.
+
+## 15. Controlled AI Agents
+
+Implement an extensible agent framework for complex investigations.
+
+An agent may:
+
+- Retrieve authorized case evidence.
+- Request permitted registry checks.
+- Compare application data with external evidence.
+- Retrieve approved compliance knowledge.
+- Identify unresolved discrepancies.
+- Prepare an investigation report.
+- Recommend a permitted next action.
+
+Agents must operate through explicit, allowlisted tools.
+
+Implement:
+
+- Maximum tool-call count.
+- Maximum execution time.
+- Cost and token budgets.
+- Tool-level permissions.
+- Tenant and case scope checks.
+- Structured tool inputs and outputs.
+- Tool-call audit records.
+- Prompt-injection defenses.
+- Safe failure behavior.
+- Human-approval gates for consequential actions.
+
+Agents must not independently modify policies, clear sanctions matches, approve or reject customers, bypass mandatory checks, or perform unauthorized external actions.
+
+Begin with read-only agents and expand capabilities only after evaluation and security review.
+
+## 16. External Provider Abstraction
+
+Create interfaces for:
+
+- IdentityVerificationProvider.
+- DocumentVerificationProvider.
+- BusinessRegistryProvider.
+- SanctionsScreeningProvider.
+- PEPAndAdverseMediaProvider.
+- LLMProvider.
+- EmbeddingProvider.
+
+Provider adapters should translate external responses into normalized internal DTOs.
+
+Implement:
+
+- Timeouts.
+- Retries with exponential backoff and jitter.
+- Idempotency where supported.
+- Rate limiting.
+- Circuit breakers.
+- Provider health tracking.
+- Webhook signature verification.
+- Duplicate-event protection.
+- Dead-letter queues.
+- Provider fallback policies.
+
+Do not hardcode a single provider into the domain model.
+
+If credentials or external APIs are unavailable, provide realistic mock adapters and explicit integration interfaces. Never fabricate real verification results or imply that a simulated provider response is a real identity or company-registry check.
+
+## 17. REST API and Webhooks
+
+Create a versioned API under `/api/v1`.
+
+Provide endpoints for:
+
+- Tenant management.
+- Verification case creation and retrieval.
+- Adding verification subjects.
+- Submitting business information.
+- Creating secure document-upload sessions.
+- Submitting cases for verification.
+- Retrieving check results.
+- Retrieving decisions.
+- Requesting re-verification.
+- Configuring webhook endpoints.
+- Retrieving authorized audit and reporting information.
+
+Use JSON request and response schemas.
+
+Implement:
+
+- Request validation.
+- Authentication and authorization.
+- Rate limiting.
+- Idempotency keys.
+- Correlation IDs.
+- Pagination.
+- Consistent error responses.
+- API versioning.
+- Signed webhooks.
+- Webhook retries and delivery logs.
+
+Long-running workflows should return an asynchronous response and a case identifier rather than blocking the API request.
+
+Webhook events should include event ID, event type, case ID, timestamp, and relevant status information, without exposing unnecessary sensitive data.
+
+## 18. Frontend Application
+
+Build a modern, accessible Vue.js 3 and TypeScript application.
+
+Use a consistent design system with:
+
+- Responsive layouts.
+- Reusable form controls.
+- Data tables.
+- Search and filtering.
+- Status indicators.
+- Loading and error states.
+- Confirmation dialogs.
+- Accessible navigation.
+- Clear empty states.
+
+### Required screens
+
+#### Platform administration
+
+- Platform overview dashboard.
+- Tenant management.
+- Supported jurisdictions.
+- Policy pack management.
+- Provider integrations.
+- Provider health.
+- AI configuration.
+- AI evaluation results.
+- Audit and security events.
+
+#### Tenant administration
+
+- Tenant overview.
+- Verification cases.
+- Customer and business profiles.
+- API keys.
+- Webhook configuration.
+- Team members and permissions.
+- Usage and processing analytics.
+- Tenant settings.
+
+#### Compliance operations
+
+- Verification case queue.
+- Case details.
+- Individual and business profiles.
+- Document viewer.
+- Extracted-field comparison.
+- Company registry evidence.
+- Ownership graph visualization.
+- Screening matches.
+- Risk assessment.
+- AI investigation summary.
+- Evidence and citations.
+- Review tasks.
+- Decision history.
+- Audit timeline.
+
+#### Customer onboarding
+
+- Business details form.
+- Representative details.
+- Document upload.
+- Shareholder and UBO collection.
+- Verification progress.
+- Missing-information requests.
+- Submission confirmation.
+
+Do not display fabricated AI or verification statuses as real results. Clearly identify mock data and simulated integrations.
+
+## 19. Security, Privacy, and Data Governance
+
+Implement security as a core platform requirement.
+
+Include:
+
+- Tenant-scoped authorization.
+- Role-based access control.
+- Least-privilege service accounts.
+- Secure session management.
+- Scoped and revocable API credentials.
+- Encryption in transit and at rest.
+- Secure document access.
+- Malware scanning where available.
+- Secret management.
+- Audit logging.
+- Data minimization.
+- Configurable retention and deletion.
+- Data-access monitoring.
+- Backup and recovery procedures.
+- Protection against cross-tenant access.
+- Rate limiting and abuse prevention.
+- Webhook signing and replay protection.
+
+Do not expose documents through public URLs.
+
+Do not log full identity documents, secrets, API credentials, or unnecessary personal information.
+
+Design for jurisdiction-specific data residency and retention requirements.
+
+Document relevant privacy obligations and identify where legal review is required. Do not claim regulatory compliance or certification without evidence.
+
+## 20. Monitoring and Reporting
+
+Provide operational metrics for:
+
+- Total verification cases.
+- Cases by status.
+- Approval, rejection, and review rates.
+- Average and percentile processing times.
+- Provider availability.
+- Provider timeout and error rates.
+- Queue depth and processing delays.
+- AI task success and failure rates.
+- Document extraction accuracy.
+- Screening match resolution.
+- AI token usage and estimated cost.
+- Re-verification status.
+- Webhook delivery success.
+
+Allow filtering by tenant, jurisdiction, date range, provider, case type, and status, subject to permissions.
+
+Do not expose sensitive personal data through aggregate analytics unnecessarily.
+
+## 21. Testing and Quality Requirements
+
+Implement automated tests for:
+
+- Model relationships and migrations.
+- API authentication and authorization.
+- Tenant isolation.
+- Workflow transitions.
+- Policy resolution.
+- Decision rules.
+- Ownership calculations.
+- Provider adapter behavior.
+- Queue retries and idempotency.
+- Webhook signatures and duplicate events.
+- AI structured-output validation.
+- RAG retrieval and citation correctness.
+- Agent tool restrictions.
+- Document-access controls.
+- Security-sensitive failure scenarios.
+
+Build an AI evaluation dataset containing representative documents, discrepancies, ownership structures, ambiguous matches, provider failures, and malicious input examples.
+
+Evaluate extraction quality, matching quality, citation correctness, false positives, false negatives, and unauthorized action attempts.
+
+Never rely solely on an LLM to evaluate its own performance.
+
+## 22. Initial MVP Scope
+
+Implement a complete, working vertical slice before expanding to every feature.
+
+The initial MVP should include:
+
+1. Multi-tenant authentication and authorization.
+2. Tenant and user administration.
+3. Verification case creation.
+4. Business and individual subject management.
+5. Document upload using private storage.
+6. One configurable example policy pack.
+7. Verification state machine.
+8. Provider interfaces and realistic mock adapters.
+9. AI document extraction using a configurable provider.
+10. Structured output validation.
+11. Business data discrepancy analysis.
+12. A deterministic policy and decision engine.
+13. Compliance review dashboard.
+14. Case history and audit events.
+15. API endpoints and a sample webhook flow.
+16. Tests for the complete onboarding lifecycle.
+17. Clear documentation distinguishing implemented functionality from simulated functionality.
+
+RAG and AI agents should be added through the defined interfaces without redesigning the core workflow.
+
+## 23. Explicit Non-Goals for the First Release
+
+Do not attempt to:
+
+- Implement every country's legal rules immediately.
+- Build a proprietary global sanctions database.
+- Build an in-house identity-document authenticity engine from scratch.
+- Train a large language model from scratch.
+- Automatically approve all customers regardless of risk or jurisdiction.
+- Let an LLM replace deterministic decision rules.
+- Build microservices without a demonstrated need.
+- Claim live registry access when using mock data.
+- Claim legal or regulatory compliance without an appropriate assessment.
+- Add speculative features that are not required for the MVP.
+
+## 24. Development and Delivery Requirements
+
+Before generating implementation code, produce the following:
+
+1. Product requirements summary.
+2. System architecture and module boundaries.
+3. Entity relationship diagram.
+4. Database schema and migration plan.
+5. Case state-transition diagram.
+6. Policy resolution and decision flow.
+7. AI orchestration architecture.
+8. REST API specification.
+9. Security and tenant-isolation design.
+10. MVP implementation plan.
+11. Test strategy.
+12. Clear list of assumptions and unresolved decisions.
+
+After the architecture is reviewed, implement the MVP incrementally.
+
+For each implementation phase:
+
+- Explain the scope.
+- List the files to create or modify.
+- Provide complete, runnable code for the requested scope.
+- Include migrations and validation rules.
+- Include automated tests.
+- Explain required environment variables.
+- Provide setup and execution instructions.
+- Identify any mocked integrations.
+- Report what is implemented and what remains incomplete.
+
+Do not generate placeholder implementations and describe them as production-ready.
+
+Do not silently omit required files, dependencies, validation, authorization, or error handling.
+
+Maintain consistent naming, interfaces, state definitions, and database relationships throughout development.
+
+When a requirement is ambiguous, document the assumption and ask a focused clarification if it materially affects the architecture.
+
+## 25. Final Product Acceptance Criteria
+
+The MVP is acceptable when:
+
+- A tenant can authenticate and create a verification case.
+- A case can contain a business and multiple related persons.
+- Documents can be uploaded and accessed securely.
+- The workflow can execute asynchronous checks.
+- Provider results are normalized and traceable.
+- AI can extract and compare structured document data.
+- Invalid AI outputs cannot corrupt the case or trigger unauthorized decisions.
+- The policy engine evaluates required checks before finalization.
+- Every decision has recorded reasons and evidence references.
+- Human review is supported where required.
+- Tenant boundaries are enforced and tested.
+- API requests are idempotent where appropriate.
+- Provider failures do not produce false approvals.
+- The audit history records relevant workflow and decision events.
+- The application has working automated tests.
+- Mock integrations are clearly labeled.
+- The system can add another provider or policy pack without rewriting the core domain.
+- RAG and AI agents can be added without bypassing workflow or security controls.
+
+## 26. Your First Task
+
+Do not generate the entire application in one response.
+
+Start by analyzing this specification and return:
+
+1. A concise product and scope summary.
+2. A proposed architecture with clear module boundaries.
+3. An entity relationship diagram.
+4. A verification state-machine diagram.
+5. A recommended project directory structure.
+6. The first implementation milestone, with explicit deliverables.
+7. A list of critical assumptions and decisions that must be resolved before production deployment.
+
+Use Mermaid diagrams where appropriate.
+
+Wait for approval of the architecture and first milestone before proceeding with the full implementation.
+
+Prioritize correctness, modularity, maintainability, security, testability, and a realistic path from a working prototype to a production-grade multi-country verification platform.
